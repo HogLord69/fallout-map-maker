@@ -64,8 +64,7 @@ Without a window:
 
 **Fallout: Sonora** (2020-2021), a total conversion of Fallout 2, is by Alexander "BLACK DESIGNER" Poshelyuzhin
 (design, scripting, 3D, maps, text) and Alexander "Red888guns" Berezin (3D, critters, talking heads), with Osman
-"Wolfram" Adzhiusmanov, Grigory Sokolov, Denis "MASTER" Voloshin, Dmitry Kuznetsov, Foxx and Lexx. Its world map
-art (`mapmaker_data/sonora_worldmap.png`) is theirs and is used here with their permission and with thanks.
+"Wolfram" Adzhiusmanov, Grigory Sokolov, Denis "MASTER" Voloshin, Dmitry Kuznetsov, Foxx and Lexx. 
 
 Made for the Fallout 2 mod FOC. The example's relief picture is drawn from USGS 3DEP elevation data. Fallout is a
 trademark of its owners; this is a free fan tool, not a commercial product, and is not affiliated with them.
