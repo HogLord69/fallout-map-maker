@@ -1,0 +1,88 @@
+{
+ "picture": "west_texas_relief.png",
+ "settings": {
+  "across": 6,
+  "down": 4,
+  "hills_from": "Rougher and darker",
+  "hills_cover": 0.45,
+  "hills_soft": 0.15,
+  "follow": 0.6,
+  "water": true,
+  "water_sens": 0.5,
+  "pale_lift": 0.0,
+  "tones": 0.85,
+  "seed": 11,
+  "grid": true,
+  "sonora": false,
+  "draws": false
+ },
+ "places": [
+  {
+   "kind": "town",
+   "x": 0.12,
+   "y": 0.81,
+   "size": 60
+  },
+  {
+   "kind": "circle",
+   "x": 0.12,
+   "y": 0.81,
+   "size": "Large",
+   "name": "Odessa"
+  },
+  {
+   "kind": "town",
+   "x": 0.2,
+   "y": 0.72,
+   "size": 30
+  },
+  {
+   "kind": "crater",
+   "x": 0.21,
+   "y": 0.73
+  },
+  {
+   "kind": "circle",
+   "x": 0.2,
+   "y": 0.72,
+   "size": "Large",
+   "name": "Midland"
+  },
+  {
+   "kind": "town",
+   "x": 0.85,
+   "y": 0.47,
+   "size": 60
+  },
+  {
+   "kind": "circle",
+   "x": 0.85,
+   "y": 0.47,
+   "size": "Large",
+   "name": "Abilene"
+  },
+  {
+   "kind": "town",
+   "x": 0.36,
+   "y": 0.6,
+   "size": 20
+  },
+  {
+   "kind": "circle",
+   "x": 0.36,
+   "y": 0.6,
+   "size": "Medium",
+   "name": "Big Spring"
+  },
+  {
+   "kind": "burn",
+   "x": 0.66,
+   "y": 0.39
+  },
+  {
+   "kind": "pit",
+   "x": 0.08,
+   "y": 0.88
+  }
+ ]
+}
