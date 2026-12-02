@@ -7,8 +7,10 @@ ruined towns, bomb craters and a thin blue grid, in the manner of the world map 
 
 ## Download
 
-Get **FalloutMapMaker.exe** from the [Releases](../../releases) page and run it. Nothing to install: it is one file
-and needs no Python and no game. (Windows may ask before running a program it has not seen before.)
+Get **FalloutMapMaker.exe** from the [Releases](../../releases) page and run it. That is all: it is one file, and
+everything it needs is inside it. You do not need Python, a game, or anything else installed. It runs on 64-bit
+Windows 10 and 11. (Windows may ask before running a program it has not seen before: choose "More info", then
+"Run anyway".)
 
 ## How to use it
 
@@ -61,3 +63,8 @@ Without a window:
 Made for the Fallout 2 mod FOC. The look follows the world map of *Fallout: Sonora* (2020-2021, by Alexander
 "BLACK DESIGNER" Poshelyuzhin, Alexander "Red888guns" Berezin and their team). The example is painted from USGS
 3DEP elevation data. Fallout is a trademark of its owners; this is a fan tool and is not affiliated with them.
+
+## Licence
+
+The program and its source are under the [MIT licence](LICENSE): use them, change them and pass them on freely.
+That covers this code only. Art the program reads from your own games stays its authors'.
