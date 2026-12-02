@@ -13,7 +13,7 @@
   "tones": 0.85,
   "seed": 11,
   "grid": true,
-  "sonora": false,
+  "sonora": true,
   "draws": false
  },
  "places": [

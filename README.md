@@ -8,9 +8,9 @@ ruined towns, bomb craters and a thin blue grid, in the manner of the world map 
 ## Download
 
 Get **FalloutMapMaker.exe** from the [Releases](../../releases) page and run it. That is all: it is one file, and
-everything it needs is inside it. You do not need Python, a game, or anything else installed. It runs on 64-bit
-Windows 10 and 11. (Windows may ask before running a program it has not seen before: choose "More info", then
-"Run anyway".)
+everything it needs is inside it, the art it paints with included. You do not need Python, a game, or anything else
+installed. It runs on 64-bit Windows 10 and 11. (Windows may ask before running a program it has not seen before:
+choose "More info", then "Run anyway".)
 
 ## How to use it
 
@@ -25,20 +25,22 @@ Windows 10 and 11. (Windows may ask before running a program it has not seen bef
 A picture has no heights in it, so the program reads the ground from the picture itself. On a plain road or
 political map it cannot tell where the mountains are; you can still set how much of the land is hills.
 
+## What is built in
+
+- **Fallout: Sonora's world map art.** The program sets pieces of Sonora's own world map into yours: its ruined
+  towns, its crater, its surface grain and its sea, and it takes the land's colours to Sonora's. That is what makes
+  the result look like Sonora's map. The art is the work of Sonora's authors (see Credits) and is included with
+  their permission, on the condition that they are credited. **When you share a map made with it, credit
+  Fallout: Sonora.** Turn "Sonora's art" off (tab 1) and everything is drawn by the program instead.
+- **Fallout 2's 256 colours.** Pictures are saved in exactly the colours the game can show, and the game's world map
+  tiles (`WRLDMP00.FRM` onward, 350x300 each) can be written straight away.
+
 ## Your own games (optional)
 
-The program paints everything itself and saves a full-colour picture. Point it at games you own (tab 3) for more:
-
-| Folder | What it adds |
-|---|---|
-| **Fallout 2** | The game's own 256 colours, so the picture is exactly what the game can show; the game's world map tiles (`WRLDMP00.FRM` onward, 350x300 each); the game's place circles and lettering. |
-| **Fallout: Sonora** | Sonora's own art set into the map (its ruined towns, its crater, its surface grain, its sea) and the land's colours taken to Sonora's, so the map looks like Sonora's. |
-
-No game files are in this repository or in the program. They are read from your own copies and the folders are
-remembered in `.fallout_map_maker.json` in your user folder.
-
-**Sonora's art belongs to its authors.** A map made with it carries their work: credit them, and ask before you
-publish such a map. Turn "Sonora's art" off for a map you will share, and everything is drawn instead.
+Nothing more is needed. If you point the program at your own **Fallout 2** folder (tab 3) it also draws the place
+circles and names with the game's own art and lettering; without it they are drawn plainly. Your own
+**Fallout: Sonora** folder can be used in place of the built-in copy. The folders are remembered in
+`.fallout_map_maker.json` in your user folder.
 
 ## Using the tiles in a game
 
@@ -60,11 +62,16 @@ Without a window:
 
 ## Credits
 
-Made for the Fallout 2 mod FOC. The look follows the world map of *Fallout: Sonora* (2020-2021, by Alexander
-"BLACK DESIGNER" Poshelyuzhin, Alexander "Red888guns" Berezin and their team). The example is painted from USGS
-3DEP elevation data. Fallout is a trademark of its owners; this is a fan tool and is not affiliated with them.
+**Fallout: Sonora** (2020-2021), a total conversion of Fallout 2, is by Alexander "BLACK DESIGNER" Poshelyuzhin
+(design, scripting, 3D, maps, text) and Alexander "Red888guns" Berezin (3D, critters, talking heads), with Osman
+"Wolfram" Adzhiusmanov, Grigory Sokolov, Denis "MASTER" Voloshin, Dmitry Kuznetsov, Foxx and Lexx. Its world map
+art (`mapmaker_data/sonora_worldmap.png`) is theirs and is used here with their permission and with thanks.
+
+Made for the Fallout 2 mod FOC. The example's relief picture is drawn from USGS 3DEP elevation data. Fallout is a
+trademark of its owners; this is a free fan tool, not a commercial product, and is not affiliated with them.
 
 ## Licence
 
 The program and its source are under the [MIT licence](LICENSE): use them, change them and pass them on freely.
-That covers this code only. Art the program reads from your own games stays its authors'.
+That covers the code only. Fallout: Sonora's world map art stays its authors': it may be used with credit to them,
+as it is here. Fallout 2's colour table is the game's.

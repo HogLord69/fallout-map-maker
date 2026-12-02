@@ -44,7 +44,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gamefiles as G                 # noqa: E402
 import mapstyle as S                  # noqa: E402
 
-VERSION = "1.0"
+VERSION = "1.1"
+# what comes built into the program that is given away (tools/map_maker_repo.py puts it beside this file, and
+# PyInstaller inside the .exe): Sonora's world map, with its authors' leave and to their credit, and Fallout 2's
+# 256 colours. Inside the FOC project there is no such folder and the project's own games are used.
+BUILT_IN = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "mapmaker_data"
+SONORA_CREDIT = ('Fallout: Sonora (2020-2021) by Alexander "BLACK DESIGNER" Poshelyuzhin and Alexander "Red888guns" '
+                 "Berezin and their team")
 TILE_W, TILE_H = S.TILE_W, S.TILE_H
 CONFIG = Path.home() / ".fallout_map_maker.json"
 HILLS_FROM = ("Rougher and darker", "Rougher", "Darker", "Lighter")
@@ -80,11 +86,23 @@ def found_folders() -> dict:
 class Game:
     """What the user's own installs give: Fallout 2's colours, circles and lettering; Sonora's world map."""
 
-    def __init__(self, fallout2: str | None = None, sonora: str | None = None):
+    def __init__(self, fallout2: str | None = None, sonora: str | None = None, built_in: bool = True):
         self.fallout2 = self.sonora = ""
         self.pal = self.circles = self.font = None
         self._sonora_folder = None
         self._sonora_src = None
+        self._sonora_picture = None
+        self.built_in_colours = self.built_in_sonora = False
+        if built_in:
+            try:
+                self.pal = np.array(json.loads((BUILT_IN / "fallout2_palette.json").read_text(encoding="utf-8")), np.uint8)
+                assert self.pal.shape == (256, 3)
+                self.built_in_colours = True
+            except (OSError, ValueError, AssertionError):
+                self.pal = None
+            if (BUILT_IN / "sonora_worldmap.png").is_file():
+                self._sonora_picture = BUILT_IN / "sonora_worldmap.png"
+                self.sonora, self.built_in_sonora = "built in", True
         if fallout2:
             self.set_fallout2(fallout2)
         if sonora:
@@ -92,12 +110,12 @@ class Game:
 
     def set_fallout2(self, path: str) -> str:
         """Take a Fallout 2 folder; says what went wrong, or nothing."""
-        self.fallout2, self.pal, self.circles, self.font = "", None, None, None
         try:
             g = G.GameFolder(path)
-            self.pal = S.palette_rgb(g.read("color.pal"))
+            pal = S.palette_rgb(g.read("color.pal"))
         except (OSError, KeyError, ValueError) as e:
             return f"No Fallout 2 in that folder ({e})."
+        self.pal, self.circles, self.font = pal, None, None
         self.fallout2 = str(path)
         try:                                  # the circles and the lettering: nice to have
             lst = [ln.split(";")[0].split(",")[0].strip() for ln in g.read("art\\intrface\\intrface.lst").decode("cp1252").splitlines()]
@@ -109,14 +127,13 @@ class Game:
         return ""
 
     def set_sonora(self, path: str) -> str:
-        self.sonora, self._sonora_folder, self._sonora_src = "", None, None
         try:
             g = G.GameFolder(path)
             if not (g.has("art\\intrface\\wrldmp23.frm") and g.has("color.pal")):
                 return "That folder has no Fallout: Sonora world map in it."
         except OSError as e:
             return f"That folder could not be read ({e})."
-        self.sonora, self._sonora_folder = str(path), g
+        self.sonora, self._sonora_folder, self._sonora_src, self.built_in_sonora = str(path), g, None, False
         return ""
 
     @property
@@ -124,11 +141,14 @@ class Game:
         """Sonora's world map, read the first time it is wanted."""
         if self._sonora_src is None and self._sonora_folder is not None:
             self._sonora_src = S.sonora_rgb(self._sonora_folder.read)
+        elif self._sonora_src is None and self._sonora_picture is not None:
+            self._sonora_src = S.sonora_from_picture(np.asarray(Image.open(self._sonora_picture).convert("RGB")))
         return self._sonora_src
 
     def remember(self) -> None:
         try:
-            CONFIG.write_text(json.dumps(dict(fallout2=self.fallout2, sonora=self.sonora), indent=1), encoding="utf-8")
+            CONFIG.write_text(json.dumps(dict(fallout2=self.fallout2, sonora="" if self.built_in_sonora else self.sonora),
+                                         indent=1), encoding="utf-8")
         except OSError:
             pass
 
@@ -364,7 +384,7 @@ class App:
                         command=self.changed).pack(anchor="w")
         ttk.Separator(ground).pack(fill="x", pady=5)
         self.v_sonora = tk.BooleanVar(value=DEFAULTS["sonora"] and bool(self.game.sonora))
-        self.sonora_check = ttk.Checkbutton(ground, text="Sonora's art (off for a map you will share)",
+        self.sonora_check = ttk.Checkbutton(ground, text="Sonora's art (off: everything is drawn)",
                                             variable=self.v_sonora, command=self.changed)
         self.sonora_check.pack(anchor="w")
         self.v_tones = slider(ground, "How close to Sonora's own colours", 0.0, 1.0, DEFAULTS["tones"])
@@ -403,6 +423,8 @@ class App:
         button(files, "Save the project...", self.save_project)
         ttk.Separator(files).pack(fill="x", pady=5)
         ttk.Label(files, text="Your own games (optional)", font=bold).pack(anchor="w")
+        ttk.Label(files, text="Nothing here is needed. Fallout 2 adds the game's own place circles and lettering.",
+                  wraplength=250, justify="left").pack(anchor="w")
         button(files, "Fallout 2 folder...", self.pick_fallout2)
         self.f2_label = ttk.Label(files, text="", wraplength=250, justify="left")
         self.f2_label.pack(anchor="w")
@@ -443,10 +465,16 @@ class App:
         if g.pal is None:
             self.f2_label.configure(text="Not set: pictures are saved in full colour, circles are drawn, and the "
                                          "game's tiles cannot be written.")
+        elif g.circles is None:
+            self.f2_label.configure(text="Not set. The game's colours are built in, so its tiles can be written; "
+                                         "circles and names are drawn.")
         else:
-            self.f2_label.configure(text="Found: the game's own colours" + (", circles and lettering" if g.circles else "")
-                                         + ", and its tiles can be written.")
-        if g.sonora:
+            self.f2_label.configure(text="Found: the game's own circles and lettering.")
+        if g.built_in_sonora:
+            self.sonora_label.configure(text="Built in: art from " + SONORA_CREDIT + ", used with their leave. "
+                                             "Credit them when you share a map made with it.")
+            self.sonora_check.state(["!disabled"])
+        elif g.sonora:
             self.sonora_label.configure(text="Found: its art can be set into the map (tab 1).")
             self.sonora_check.state(["!disabled"])
         else:
@@ -715,11 +743,12 @@ def main() -> int:
     ap.add_argument("--circles", action="store_true", help="draw the project's circles on the picture")
     ap.add_argument("--fallout2", help="your Fallout 2 folder, for the game's colours, circles and tiles")
     ap.add_argument("--sonora", help="your Fallout: Sonora folder, for its art")
-    ap.add_argument("--no-games", action="store_true", help="use no game files, whatever is remembered")
+    ap.add_argument("--no-games", action="store_true", help="use no game folders, whatever is remembered")
+    ap.add_argument("--drawn", action="store_true", help="use nothing built in either: everything drawn, full colour")
     args = ap.parse_args()
     if args.picture or args.project:
         f = {} if args.no_games else found_folders()
-        game = Game(args.fallout2 or f.get("fallout2"), args.sonora or f.get("sonora"))
+        game = Game(args.fallout2 or f.get("fallout2"), args.sonora or f.get("sonora"), built_in=not args.drawn)
         s, places = dict(DEFAULTS), []
         picture = args.picture
         if args.project:

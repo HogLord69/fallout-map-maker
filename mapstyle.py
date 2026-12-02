@@ -53,7 +53,13 @@ def sonora_rgb(read) -> np.ndarray:
         b = read(f"art\\intrface\\wrldmp{t:02d}.frm")
         w, h = struct.unpack_from(">HH", b, 0x3E)
         tiles.append(np.frombuffer(b[0x3E + 12:0x3E + 12 + w * h], np.uint8).reshape(h, w))
-    a = pal[np.vstack([np.hstack(tiles[i:i + 4]) for i in range(0, 24, 4)])]
+    return sonora_from_picture(pal[np.vstack([np.hstack(tiles[i:i + 4]) for i in range(0, 24, 4)])])
+
+
+def sonora_from_picture(a: np.ndarray) -> np.ndarray:
+    """Sonora's world map as the painter takes it, from the map as a plain RGB picture (1800 x 1400, as its tiles
+    show it): its grid lines filled in from either side."""
+    a = np.asarray(a, float)
     h, w = a.shape[:2]
     out = a.copy()
     for x in range(0, w, 50):
